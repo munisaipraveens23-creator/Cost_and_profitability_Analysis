@@ -1,0 +1,8 @@
+DATA_PATH = "../Dataset/food_delivery.csv"
+
+RECOMMENDED_COMMISSION_PCT = 30.0
+RECOMMENDED_DISCOUNT_PCT   = 6.0
+
+COST_COLUMNS    = ["Delivery Fee", "Payment Processing Fee", "Discount Amount"]
+CHART_COLORS    = {"revenue": "green", "costs": "red", "profit": "steelblue"}
+FIGURE_DPI      = 150
