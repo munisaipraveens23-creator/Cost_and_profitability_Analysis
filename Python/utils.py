@@ -1,0 +1,27 @@
+import pandas as pd
+
+
+def extract_discount(discount_str):
+    """Parse discount strings like '10%', '50 off Promo' into a numeric value."""
+    if pd.isna(discount_str):
+        return 0.0
+    if "off" in str(discount_str):
+        return float(str(discount_str).split(" ")[0])
+    if "%" in str(discount_str):
+        return float(str(discount_str).split("%")[0])
+    return 0.0
+
+
+def compute_discount_amount(row):
+    """Convert discount percentage to absolute INR amount."""
+    pct = row["Discount Percentage"]
+    if pct > 1:
+        return row["Order Value"] * pct / 100
+    return pct
+
+
+def print_metrics(metrics: dict):
+    print("\n--- Aggregate Metrics ---")
+    for k, v in metrics.items():
+        print(f"  {k:<20}: {v:,.2f}" if isinstance(v, float) else f"  {k:<20}: {v:,}")
+    print()
