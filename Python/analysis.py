@@ -1,0 +1,149 @@
+"""
+Food Delivery Cost & Profitability Analysis
+Standalone script — mirrors the Jupyter notebook logic.
+"""
+
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from config import (DATA_PATH, RECOMMENDED_COMMISSION_PCT,
+                    RECOMMENDED_DISCOUNT_PCT, CHART_COLORS, FIGURE_DPI)
+from utils import extract_discount, compute_discount_amount, print_metrics
+
+
+# ------------------------------------------------------------------
+# 1. Load data
+# ------------------------------------------------------------------
+def load_data(path: str = DATA_PATH) -> pd.DataFrame:
+    df = pd.read_csv(path)
+    df["Order Date and Time"]    = pd.to_datetime(df["Order Date and Time"])
+    df["Delivery Date and Time"] = pd.to_datetime(df["Delivery Date and Time"])
+    return df
+
+
+# ------------------------------------------------------------------
+# 2. Feature engineering
+# ------------------------------------------------------------------
+def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.copy()
+    df["Discount Percentage"] = df["Discounts and Offers"].apply(extract_discount)
+    df["Discount Amount"]     = df.apply(compute_discount_amount, axis=1)
+    df["Total Costs"]         = (df["Delivery Fee"]
+                                 + df["Payment Processing Fee"]
+                                 + df["Discount Amount"])
+    df["Revenue"] = df["Commission Fee"]
+    df["Profit"]  = df["Revenue"] - df["Total Costs"]
+    return df
+
+
+# ------------------------------------------------------------------
+# 3. Aggregate metrics
+# ------------------------------------------------------------------
+def aggregate_metrics(df: pd.DataFrame) -> dict:
+    return {
+        "Total Orders" : df.shape[0],
+        "Total Revenue": float(df["Revenue"].sum()),
+        "Total Costs"  : float(df["Total Costs"].sum()),
+        "Net Profit"   : float(df["Profit"].sum()),
+    }
+
+
+# ------------------------------------------------------------------
+# 4. Profitable-order analysis
+# ------------------------------------------------------------------
+def analyse_profitable_orders(df: pd.DataFrame) -> tuple[float, float]:
+    profitable = df[df["Profit"] > 0].copy()
+    profitable["Commission Pct"]       = profitable["Commission Fee"] / profitable["Order Value"] * 100
+    profitable["Eff. Discount Pct"]    = profitable["Discount Amount"] / profitable["Order Value"] * 100
+    avg_comm    = profitable["Commission Pct"].mean()
+    avg_disc    = profitable["Eff. Discount Pct"].mean()
+    print(f"Profitable orders → avg commission: {avg_comm:.2f}%  |  avg discount: {avg_disc:.2f}%")
+    return avg_comm, avg_disc
+
+
+# ------------------------------------------------------------------
+# 5. Strategy simulation
+# ------------------------------------------------------------------
+def simulate_strategy(df: pd.DataFrame,
+                      commission_pct: float = RECOMMENDED_COMMISSION_PCT,
+                      discount_pct: float   = RECOMMENDED_DISCOUNT_PCT) -> pd.DataFrame:
+    df = df.copy()
+    df["Sim Commission"]  = df["Order Value"] * commission_pct / 100
+    df["Sim Discount"]    = df["Order Value"] * discount_pct   / 100
+    df["Sim Total Costs"] = df["Delivery Fee"] + df["Payment Processing Fee"] + df["Sim Discount"]
+    df["Sim Profit"]      = df["Sim Commission"] - df["Sim Total Costs"]
+    return df
+
+
+# ------------------------------------------------------------------
+# 6. Visualisations
+# ------------------------------------------------------------------
+def plot_profit_distribution(df: pd.DataFrame):
+    fig, ax = plt.subplots(figsize=(10, 6))
+    ax.hist(df["Profit"], bins=50, color="skyblue", edgecolor="black")
+    ax.axvline(df["Profit"].mean(), color="red", linestyle="--", linewidth=1, label="Mean")
+    ax.set_title("Profit Distribution per Order")
+    ax.set_xlabel("Profit (INR)")
+    ax.set_ylabel("Number of Orders")
+    ax.legend()
+    plt.tight_layout()
+    plt.savefig("../Images/profit_dist.png", dpi=FIGURE_DPI)
+    plt.show()
+
+
+def plot_cost_breakdown(df: pd.DataFrame):
+    breakdown = df[["Delivery Fee", "Payment Processing Fee", "Discount Amount"]].sum()
+    fig, ax = plt.subplots(figsize=(7, 7))
+    ax.pie(breakdown, labels=breakdown.index, autopct="%1.1f%%",
+           startangle=140, colors=["tomato", "gold", "lightblue"])
+    ax.set_title("Cost Breakdown")
+    plt.tight_layout()
+    plt.savefig("../Images/cost_breakdown.png", dpi=FIGURE_DPI)
+    plt.show()
+
+
+def plot_revenue_vs_costs(total_revenue: float, total_costs: float, total_profit: float):
+    labels = ["Total Revenue", "Total Costs", "Net Profit"]
+    values = [total_revenue, total_costs, total_profit]
+    colors = [CHART_COLORS["revenue"], CHART_COLORS["costs"], CHART_COLORS["profit"]]
+    fig, ax = plt.subplots(figsize=(8, 6))
+    ax.bar(labels, values, color=colors)
+    ax.set_title("Revenue vs. Costs vs. Profit")
+    ax.set_ylabel("Amount (INR)")
+    plt.tight_layout()
+    plt.savefig("../Images/rev_cost_profit.png", dpi=FIGURE_DPI)
+    plt.show()
+
+
+def plot_profitability_comparison(df: pd.DataFrame):
+    fig, ax = plt.subplots(figsize=(14, 7))
+    sns.kdeplot(df["Profit"],     label="Actual",    fill=True, alpha=0.5, ax=ax)
+    sns.kdeplot(df["Sim Profit"], label="Simulated", fill=True, alpha=0.5, ax=ax)
+    ax.set_title("Actual vs. Simulated Profitability (KDE)")
+    ax.set_xlabel("Profit (INR)")
+    ax.set_ylabel("Density")
+    ax.legend()
+    plt.tight_layout()
+    plt.savefig("../Images/profitability_comparison.png", dpi=FIGURE_DPI)
+    plt.show()
+
+
+# ------------------------------------------------------------------
+# Main
+# ------------------------------------------------------------------
+if __name__ == "__main__":
+    df = load_data()
+    df = engineer_features(df)
+
+    metrics = aggregate_metrics(df)
+    print_metrics(metrics)
+
+    analyse_profitable_orders(df)
+
+    df = simulate_strategy(df)
+
+    plot_profit_distribution(df)
+    plot_cost_breakdown(df)
+    plot_revenue_vs_costs(metrics["Total Revenue"], metrics["Total Costs"], metrics["Net Profit"])
+    plot_profitability_comparison(df)
