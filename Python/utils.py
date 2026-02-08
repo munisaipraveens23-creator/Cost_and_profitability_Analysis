@@ -25,3 +25,9 @@ def print_metrics(metrics: dict):
     for k, v in metrics.items():
         print(f"  {k:<20}: {v:,.2f}" if isinstance(v, float) else f"  {k:<20}: {v:,}")
     print()
+
+
+def delivery_time_minutes(row) -> float:
+    """Return delivery duration in minutes from datetime columns."""
+    delta = row["Delivery Date and Time"] - row["Order Date and Time"]
+    return delta.total_seconds() / 60
