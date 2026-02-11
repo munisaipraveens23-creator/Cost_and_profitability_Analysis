@@ -46,10 +46,14 @@ def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
 # ------------------------------------------------------------------
 def aggregate_metrics(df: pd.DataFrame) -> dict:
     return {
-        "Total Orders" : df.shape[0],
-        "Total Revenue": float(df["Revenue"].sum()),
-        "Total Costs"  : float(df["Total Costs"].sum()),
-        "Net Profit"   : float(df["Profit"].sum()),
+        "Total Orders"      : df.shape[0],
+        "Total Revenue"     : float(df["Revenue"].sum()),
+        "Total Costs"       : float(df["Total Costs"].sum()),
+        "Net Profit"        : float(df["Profit"].sum()),
+        "Avg Order Value"   : float(df["Order Value"].mean()),
+        "Profitable Orders" : int((df["Profit"] > 0).sum()),
+        "Loss-making Orders": int((df["Profit"] <= 0).sum()),
+        "Deep Loss Orders"  : int(df["Is Deep Loss"].sum()),
     }
 
 
