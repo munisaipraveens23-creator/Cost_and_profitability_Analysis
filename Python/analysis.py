@@ -67,7 +67,16 @@ def analyse_profitable_orders(df: pd.DataFrame) -> tuple[float, float]:
     avg_comm    = profitable["Commission Pct"].mean()
     avg_disc    = profitable["Eff. Discount Pct"].mean()
     print(f"Profitable orders → avg commission: {avg_comm:.2f}%  |  avg discount: {avg_disc:.2f}%")
+    print(f"Sample size: {len(profitable)} orders ({len(profitable)/len(df)*100:.1f}% of total)")
     return avg_comm, avg_disc
+
+
+def payment_method_breakdown(df: pd.DataFrame) -> pd.DataFrame:
+    return (df.groupby("Payment Method")
+              .agg(Orders=("Order ID", "count"),
+                   Avg_Profit=("Profit", "mean"),
+                   Total_Revenue=("Revenue", "sum"))
+              .sort_values("Avg_Profit", ascending=False))
 
 
 # ------------------------------------------------------------------
