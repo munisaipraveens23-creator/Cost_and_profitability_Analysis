@@ -96,6 +96,19 @@ def simulate_strategy(df: pd.DataFrame,
 # ------------------------------------------------------------------
 # 6. Visualisations
 # ------------------------------------------------------------------
+def plot_order_value_vs_profit(df: pd.DataFrame):
+    fig, ax = plt.subplots(figsize=(10, 6))
+    colors = df["Profit"].apply(lambda p: CHART_COLORS["revenue"] if p > 0 else CHART_COLORS["costs"])
+    ax.scatter(df["Order Value"], df["Profit"], c=colors, alpha=0.4, s=15)
+    ax.axhline(0, color="black", linewidth=0.8, linestyle="--")
+    ax.set_title("Order Value vs. Profit")
+    ax.set_xlabel("Order Value (INR)")
+    ax.set_ylabel("Profit (INR)")
+    plt.tight_layout()
+    plt.savefig("../Images/order_value_vs_profit.png", dpi=FIGURE_DPI)
+    plt.show()
+
+
 def plot_profit_distribution(df: pd.DataFrame):
     fig, ax = plt.subplots(figsize=(10, 6))
     ax.hist(df["Profit"], bins=50, color="skyblue", edgecolor="black")
