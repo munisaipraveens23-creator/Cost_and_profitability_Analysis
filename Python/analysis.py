@@ -146,6 +146,18 @@ def plot_revenue_vs_costs(total_revenue: float, total_costs: float, total_profit
     plt.show()
 
 
+def plot_discount_vs_profit(df: pd.DataFrame):
+    fig, ax = plt.subplots(figsize=(10, 6))
+    ax.scatter(df["Discount Amount"], df["Profit"], alpha=0.4, s=15, color="coral")
+    ax.axhline(0, color="black", linewidth=0.8, linestyle="--")
+    ax.set_title("Discount Amount vs. Profit per Order")
+    ax.set_xlabel("Discount Amount (INR)")
+    ax.set_ylabel("Profit (INR)")
+    plt.tight_layout()
+    plt.savefig("../Images/discount_vs_profit.png", dpi=FIGURE_DPI)
+    plt.show()
+
+
 def plot_profitability_comparison(df: pd.DataFrame):
     fig, ax = plt.subplots(figsize=(14, 7))
     sns.kdeplot(df["Profit"],     label="Actual",    fill=True, alpha=0.5, ax=ax)
