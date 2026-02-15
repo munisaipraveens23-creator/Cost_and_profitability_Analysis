@@ -90,6 +90,10 @@ def simulate_strategy(df: pd.DataFrame,
     df["Sim Discount"]    = df["Order Value"] * discount_pct   / 100
     df["Sim Total Costs"] = df["Delivery Fee"] + df["Payment Processing Fee"] + df["Sim Discount"]
     df["Sim Profit"]      = df["Sim Commission"] - df["Sim Total Costs"]
+    sim_net = df["Sim Profit"].sum()
+    act_net = df["Profit"].sum()
+    print(f"Simulation result → net profit swing: ₹{sim_net - act_net:,.2f}  "
+          f"(actual: ₹{act_net:,.2f}  →  simulated: ₹{sim_net:,.2f})")
     return df
 
 
