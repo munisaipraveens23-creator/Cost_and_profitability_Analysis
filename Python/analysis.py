@@ -185,11 +185,16 @@ if __name__ == "__main__":
     metrics = aggregate_metrics(df)
     print_metrics(metrics)
 
+    print("\n--- Payment Method Breakdown ---")
+    print(payment_method_breakdown(df).to_string())
+
     analyse_profitable_orders(df)
 
     df = simulate_strategy(df)
 
+    plot_order_value_vs_profit(df)
     plot_profit_distribution(df)
     plot_cost_breakdown(df)
+    plot_discount_vs_profit(df)
     plot_revenue_vs_costs(metrics["Total Revenue"], metrics["Total Costs"], metrics["Net Profit"])
     plot_profitability_comparison(df)
