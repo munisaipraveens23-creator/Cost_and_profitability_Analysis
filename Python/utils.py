@@ -31,3 +31,17 @@ def delivery_time_minutes(row) -> float:
     """Return delivery duration in minutes from datetime columns."""
     delta = row["Delivery Date and Time"] - row["Order Date and Time"]
     return delta.total_seconds() / 60
+
+
+def commission_rate(row) -> float:
+    """Commission as a percentage of order value."""
+    if row["Order Value"] == 0:
+        return 0.0
+    return row["Commission Fee"] / row["Order Value"] * 100
+
+
+def effective_discount_rate(row) -> float:
+    """Discount amount as a percentage of order value."""
+    if row["Order Value"] == 0:
+        return 0.0
+    return row["Discount Amount"] / row["Order Value"] * 100
