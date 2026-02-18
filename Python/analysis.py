@@ -10,7 +10,8 @@ import seaborn as sns
 from config import (DATA_PATH, RECOMMENDED_COMMISSION_PCT,
                     RECOMMENDED_DISCOUNT_PCT, CHART_COLORS, FIGURE_DPI,
                     HIGH_VALUE_ORDER_THRESHOLD, LOSS_THRESHOLD)
-from utils import extract_discount, compute_discount_amount, print_metrics, delivery_time_minutes
+from utils import (extract_discount, compute_discount_amount, print_metrics,
+                   delivery_time_minutes, commission_rate, effective_discount_rate)
 
 
 # ------------------------------------------------------------------
@@ -33,11 +34,13 @@ def engineer_features(df: pd.DataFrame) -> pd.DataFrame:
     df["Total Costs"]         = (df["Delivery Fee"]
                                  + df["Payment Processing Fee"]
                                  + df["Discount Amount"])
-    df["Revenue"]           = df["Commission Fee"]
-    df["Profit"]            = df["Revenue"] - df["Total Costs"]
-    df["Delivery Duration"] = df.apply(delivery_time_minutes, axis=1)
-    df["Is High Value"]     = df["Order Value"] >= HIGH_VALUE_ORDER_THRESHOLD
-    df["Is Deep Loss"]      = df["Profit"] <= LOSS_THRESHOLD
+    df["Revenue"]              = df["Commission Fee"]
+    df["Profit"]               = df["Revenue"] - df["Total Costs"]
+    df["Delivery Duration"]    = df.apply(delivery_time_minutes, axis=1)
+    df["Commission Rate"]      = df.apply(commission_rate, axis=1)
+    df["Eff. Discount Rate"]   = df.apply(effective_discount_rate, axis=1)
+    df["Is High Value"]        = df["Order Value"] >= HIGH_VALUE_ORDER_THRESHOLD
+    df["Is Deep Loss"]         = df["Profit"] <= LOSS_THRESHOLD
     return df
 
 
