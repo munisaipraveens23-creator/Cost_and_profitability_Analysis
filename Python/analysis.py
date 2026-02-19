@@ -82,6 +82,15 @@ def payment_method_breakdown(df: pd.DataFrame) -> pd.DataFrame:
               .sort_values("Avg_Profit", ascending=False))
 
 
+def commission_discount_correlation(df: pd.DataFrame):
+    """Print Pearson correlation between commission/discount rates and profit."""
+    corr_comm = df["Commission Rate"].corr(df["Profit"])
+    corr_disc = df["Eff. Discount Rate"].corr(df["Profit"])
+    print(f"\nCorrelation with Profit:")
+    print(f"  Commission Rate   : {corr_comm:+.4f}")
+    print(f"  Eff. Discount Rate: {corr_disc:+.4f}")
+
+
 # ------------------------------------------------------------------
 # 5. Strategy simulation
 # ------------------------------------------------------------------
