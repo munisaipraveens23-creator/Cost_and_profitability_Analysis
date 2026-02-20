@@ -112,6 +112,18 @@ def simulate_strategy(df: pd.DataFrame,
 # ------------------------------------------------------------------
 # 6. Visualisations
 # ------------------------------------------------------------------
+def plot_commission_vs_profit(df: pd.DataFrame):
+    fig, ax = plt.subplots(figsize=(10, 6))
+    ax.scatter(df["Commission Rate"], df["Profit"], alpha=0.4, s=15, color="steelblue")
+    ax.axhline(0, color="black", linewidth=0.8, linestyle="--")
+    ax.set_title("Commission Rate vs. Profit per Order")
+    ax.set_xlabel("Commission Rate (%)")
+    ax.set_ylabel("Profit (INR)")
+    plt.tight_layout()
+    plt.savefig("../Images/commission_vs_profit.png", dpi=FIGURE_DPI)
+    plt.show()
+
+
 def plot_order_value_vs_profit(df: pd.DataFrame):
     fig, ax = plt.subplots(figsize=(10, 6))
     colors = df["Profit"].apply(lambda p: CHART_COLORS["revenue"] if p > 0 else CHART_COLORS["costs"])
