@@ -212,10 +212,12 @@ if __name__ == "__main__":
     print("\n--- Payment Method Breakdown ---")
     print(payment_method_breakdown(df).to_string())
 
+    commission_discount_correlation(df)
     analyse_profitable_orders(df)
 
     df = simulate_strategy(df)
 
+    plot_commission_vs_profit(df)
     plot_order_value_vs_profit(df)
     plot_profit_distribution(df)
     plot_cost_breakdown(df)
