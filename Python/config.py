@@ -10,3 +10,10 @@ FIGURE_DPI      = 150
 # Segmentation thresholds
 HIGH_VALUE_ORDER_THRESHOLD = 1500   # INR
 LOSS_THRESHOLD             = -500   # INR — orders worse than this flagged as deep-loss
+
+# Simulation scenarios to sweep
+SIMULATION_SCENARIOS = [
+    {"commission": 25, "discount": 8,  "label": "Conservative"},
+    {"commission": 30, "discount": 6,  "label": "Recommended"},
+    {"commission": 35, "discount": 4,  "label": "Aggressive"},
+]
