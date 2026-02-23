@@ -9,7 +9,8 @@ import seaborn as sns
 
 from config import (DATA_PATH, RECOMMENDED_COMMISSION_PCT,
                     RECOMMENDED_DISCOUNT_PCT, CHART_COLORS, FIGURE_DPI,
-                    HIGH_VALUE_ORDER_THRESHOLD, LOSS_THRESHOLD)
+                    HIGH_VALUE_ORDER_THRESHOLD, LOSS_THRESHOLD,
+                    SIMULATION_SCENARIOS)
 from utils import (extract_discount, compute_discount_amount, print_metrics,
                    delivery_time_minutes, commission_rate, effective_discount_rate)
 
@@ -214,6 +215,12 @@ if __name__ == "__main__":
 
     commission_discount_correlation(df)
     analyse_profitable_orders(df)
+
+    print("\n--- Scenario Sweep ---")
+    for s in SIMULATION_SCENARIOS:
+        df_s = simulate_strategy(df.copy(), s["commission"], s["discount"])
+        print(f"  {s['label']:<15} commission={s['commission']}%  discount={s['discount']}%  "
+              f"net=₹{df_s['Sim Profit'].sum():,.0f}")
 
     df = simulate_strategy(df)
 
