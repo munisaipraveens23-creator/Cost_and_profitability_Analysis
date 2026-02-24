@@ -191,6 +191,12 @@ def plot_profitability_comparison(df: pd.DataFrame):
     fig, ax = plt.subplots(figsize=(14, 7))
     sns.kdeplot(df["Profit"],     label="Actual",    fill=True, alpha=0.5, ax=ax)
     sns.kdeplot(df["Sim Profit"], label="Simulated", fill=True, alpha=0.5, ax=ax)
+    act_mean = df["Profit"].mean()
+    sim_mean = df["Sim Profit"].mean()
+    ax.axvline(act_mean, color="steelblue", linestyle="--", linewidth=1,
+               label=f"Actual mean: ₹{act_mean:.0f}")
+    ax.axvline(sim_mean, color="darkorange", linestyle="--", linewidth=1,
+               label=f"Simulated mean: ₹{sim_mean:.0f}")
     ax.set_title("Actual vs. Simulated Profitability (KDE)")
     ax.set_xlabel("Profit (INR)")
     ax.set_ylabel("Density")
