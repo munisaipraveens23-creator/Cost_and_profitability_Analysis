@@ -234,6 +234,16 @@ The strategy shift represents a **~₹2.6 lakh swing in profitability** on just 
 
 ---
 
+## Future Work
+
+- [ ] Restaurant-level profitability segmentation (identify top/bottom performers)
+- [ ] Time-series analysis — hourly and weekly profit trends
+- [ ] Refund/chargeback impact deep-dive
+- [ ] Multi-variable optimisation model (commission × discount × delivery fee)
+- [ ] SQL-based version for direct BI tool integration
+
+---
+
 ## License
 
 MIT License — see [LICENSE](LICENSE) for details.
