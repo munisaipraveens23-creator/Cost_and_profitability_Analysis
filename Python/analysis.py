@@ -1,6 +1,10 @@
 """
 Food Delivery Cost & Profitability Analysis
 Standalone script — mirrors the Jupyter notebook logic.
+
+Run:
+    cd Python
+    python analysis.py
 """
 
 import pandas as pd
